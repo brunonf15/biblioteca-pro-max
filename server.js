@@ -108,14 +108,56 @@ const USUARIO_SELECT = `id, nome, email, tipo`;
  *         paginas: { type: integer }
  *         descricao: { type: string }
  *         imagemUrl: { type: string }
+ *         estoque:
+ *           type: integer
+ *           description: Opcional. Se não informado, assume 1
+ *         preco:
+ *           type: number
+ *           format: float
+ *           description: Opcional. Se não informado, assume 0
+ *       example:
+ *         nome: Meu livro
+ *         autor: Autora Teste
+ *         paginas: 180
+ *         descricao: Livro criado pelo Swagger
+ *         imagemUrl: https://example.com/capa.png
+ *         estoque: 1
+ *         preco: 29.9
+ *     AtualizaLivro:
+ *       type: object
+ *       description: Envie só os campos que quer alterar. Os demais ficam como estão.
+ *       properties:
+ *         nome: { type: string }
+ *         autor: { type: string }
+ *         paginas: { type: integer }
+ *         descricao: { type: string }
+ *         imagemUrl: { type: string }
  *         estoque: { type: integer }
  *         preco: { type: number, format: float }
+ *       example:
+ *         nome: Meu livro editado
+ *         paginas: 200
+ *         descricao: Descrição atualizada pelo Swagger
+ *     AtualizaUsuario:
+ *       type: object
+ *       description: Envie só os campos que quer alterar. Os demais ficam como estão.
+ *       properties:
+ *         nome: { type: string }
+ *         email: { type: string }
+ *         tipo:
+ *           type: integer
+ *           description: 1 = Aluno, 2 = Funcionário, 3 = Admin
+ *       example:
+ *         nome: Nome atualizado
  *     FavoritoRequest:
  *       type: object
  *       required: [usuarioId, livroId]
  *       properties:
  *         usuarioId: { type: integer }
  *         livroId: { type: integer }
+ *       example:
+ *         usuarioId: 3
+ *         livroId: 1
  *     Arrendamento:
  *       type: object
  *       properties:
@@ -134,11 +176,18 @@ const USUARIO_SELECT = `id, nome, email, tipo`;
  *         livroId: { type: integer }
  *         dataInicio: { type: string }
  *         dataFim: { type: string }
+ *       example:
+ *         usuarioId: 3
+ *         livroId: 1
+ *         dataInicio: '2026-01-10'
+ *         dataFim: '2026-01-20'
  *     AtualizaStatusArrendamento:
  *       type: object
  *       required: [status]
  *       properties:
  *         status: { type: string, enum: [APROVADO, REJEITADO] }
+ *       example:
+ *         status: APROVADO
  *     Compra:
  *       type: object
  *       properties:
@@ -156,11 +205,17 @@ const USUARIO_SELECT = `id, nome, email, tipo`;
  *         usuarioId: { type: integer }
  *         livroId: { type: integer }
  *         quantidade: { type: integer }
+ *       example:
+ *         usuarioId: 3
+ *         livroId: 1
+ *         quantidade: 1
  *     AtualizaStatusCompra:
  *       type: object
  *       required: [status]
  *       properties:
  *         status: { type: string, enum: [APROVADA, CANCELADA] }
+ *       example:
+ *         status: APROVADA
  */
 
 // ==================== AUTENTICAÇÃO ====================
@@ -283,6 +338,11 @@ app.get('/usuarios', async (req, res) => {
  *         name: id
  *         schema: { type: integer }
  *         required: true
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema: { $ref: '#/components/schemas/AtualizaUsuario' }
  *     responses:
  *       200: { description: Usuário atualizado }
  *       404: { description: Usuário não encontrado }
@@ -442,6 +502,11 @@ app.get('/livros/:id', async (req, res) => {
  *   post:
  *     summary: Cria um novo livro
  *     tags: [Livros]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema: { $ref: '#/components/schemas/NovoLivro' }
  *     responses:
  *       201: { description: Livro criado }
  *       400: { description: Campos obrigatórios não informados }
@@ -489,6 +554,11 @@ app.post('/livros', async (req, res) => {
  *         name: id
  *         schema: { type: integer }
  *         required: true
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema: { $ref: '#/components/schemas/AtualizaLivro' }
  *     responses:
  *       200: { description: Livro atualizado }
  *       404: { description: Livro não encontrado }
@@ -646,6 +716,11 @@ app.get('/favoritos/:usuarioId', async (req, res) => {
  *   post:
  *     summary: Adiciona um livro aos favoritos
  *     tags: [Favoritos]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema: { $ref: '#/components/schemas/FavoritoRequest' }
  *     responses:
  *       201: { description: Livro adicionado aos favoritos }
  *       400: { description: Já está nos favoritos }
@@ -678,6 +753,11 @@ app.post('/favoritos', async (req, res) => {
  *   delete:
  *     summary: Remove um livro dos favoritos
  *     tags: [Favoritos]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema: { $ref: '#/components/schemas/FavoritoRequest' }
  *     responses:
  *       200: { description: Livro removido dos favoritos }
  *       404: { description: Favorito não encontrado }
@@ -758,6 +838,11 @@ app.get('/arrendamentos/me', async (req, res) => {
  *   post:
  *     summary: Cria um novo arrendamento
  *     tags: [Arrendamentos]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema: { $ref: '#/components/schemas/NovoArrendamento' }
  *     responses:
  *       201: { description: Arrendamento criado }
  *       400: { description: Livro sem estoque }
@@ -802,6 +887,11 @@ app.post('/arrendamentos', async (req, res) => {
  *         name: id
  *         schema: { type: integer }
  *         required: true
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema: { $ref: '#/components/schemas/AtualizaStatusArrendamento' }
  *     responses:
  *       200: { description: Arrendamento atualizado }
  *       400: { description: Status inválido }
@@ -900,6 +990,11 @@ app.get('/compras/me', async (req, res) => {
  *   post:
  *     summary: Cria uma nova compra
  *     tags: [Compras]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema: { $ref: '#/components/schemas/NovaCompra' }
  *     responses:
  *       201: { description: Compra criada }
  *       400: { description: Quantidade inválida ou estoque insuficiente }
@@ -948,6 +1043,11 @@ app.post('/compras', async (req, res) => {
  *         name: id
  *         schema: { type: integer }
  *         required: true
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema: { $ref: '#/components/schemas/AtualizaStatusCompra' }
  *     responses:
  *       200: { description: Compra atualizada }
  *       400: { description: Status inválido ou estoque insuficiente para aprovar }
